@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — EcoRide</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">EcoRide</a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="find-ride.html">Find a Ride</a>
+      <a href="offer-ride.html">Offer a Ride</a>
+      <a href="ride-history.html">History</a>
+      <a href="analytics.html">Analytics</a>
+    </nav>
+    <button id="logout-btn" class="btn btn-outline">Log Out</button>
+  </header>
+  <main class="container">
+    <h1 id="welcome" style="color: var(--forest); margin-bottom: 20px;">Campus Mobility Dashboard</h1>
+    <div id="kpis" class="grid-4" style="margin-bottom: 24px;"></div>
+    <div class="card"><canvas id="trendChart" height="110"></canvas></div>
+  </main>
+  <script type="module">
+    import { apiFetch, getSession, clearSession } from "./js/api.js";
+    const { user } = getSession();
+    if (user) document.getElementById("welcome").textContent = `${user.name} · ${user.roleSummary}`;
+    document.getElementById("logout-btn").onclick = () => { clearSession(); window.location.href = "login.html"; };
+    apiFetch("/analytics/summary").then(s => {
+      document.getElementById("kpis").innerHTML = `
+        <div class="card"><div>Registered Users</div><div class="kpi-val">${s.totalUsers}</div></div>
+        <div class="card"><div>Active Rides</div><div class="kpi-val">${s.activeRides}</div></div>
+        <div class="card"><div>Available Seats</div><div class="kpi-val">${s.availableSeats}</div></div>
+        <div class="card"><div>Est. CO2 Avoided</div><div class="kpi-val">${s.estimatedCo2AvoidedKg} kg</div></div>
+      `;
+      new Chart(document.getElementById("trendChart"), {
+        type: "bar",
+        data: {
+          labels: s.monthlyTrends.map(m => m.monthLabel),
+          datasets: [{ label: "Est. CO2 Avoided (kg)", data: s.monthlyTrends.map(m => m.estimatedCo2AvoidedKg), backgroundColor: "#1B7A4B" }]
+        }
+      });
+    });
+  </script>
+</body>
+</html>

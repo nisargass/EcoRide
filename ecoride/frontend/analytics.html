@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sustainability Analytics — EcoRide</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">EcoRide</a>
+    <nav class="nav-links"><a href="dashboard.html">Dashboard</a><a href="find-ride.html">Find a Ride</a></nav>
+    <a class="btn btn-primary" href="http://localhost:8080/api/analytics/reports/csv">Export CSV</a>
+  </header>
+  <main class="container">
+    <h1 style="color: var(--forest); margin-bottom: 16px;">Sustainability Analytics</h1>
+    <div id="metrics" class="grid-4" style="margin-bottom: 24px;"></div>
+    <div class="card"><canvas id="fuelChart" height="120"></canvas></div>
+  </main>
+  <script type="module">
+    import { apiFetch } from "./js/api.js";
+    apiFetch("/analytics/summary").then(s => {
+      document.getElementById("metrics").innerHTML = `
+        <div class="card"><div>Est. Fuel Saved</div><div class="kpi-val">${s.estimatedFuelSavedLitres} L</div></div>
+        <div class="card"><div>Est. CO2 Avoided</div><div class="kpi-val">${s.estimatedCo2AvoidedKg} kg</div></div>
+        <div class="card"><div>Vehicles Avoided</div><div class="kpi-val">${s.individualVehiclesAvoided}</div></div>
+        <div class="card"><div>Est. Cost Savings</div><div class="kpi-val">₹${s.estimatedCostSavings}</div></div>
+      `;
+      new Chart(document.getElementById("fuelChart"), {
+        type: "line",
+        data: {
+          labels: s.monthlyTrends.map(m => m.monthLabel),
+          datasets: [{ label: "Est. Fuel Saved (L)", data: s.monthlyTrends.map(m => m.estimatedFuelSavedLitres), borderColor: "#113C2A" }]
+        }
+      });
+    });
+  </script>
+</body>
+</html>

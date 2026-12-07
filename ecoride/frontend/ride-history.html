@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ride History — EcoRide</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">EcoRide</a>
+    <nav class="nav-links"><a href="dashboard.html">Dashboard</a><a href="find-ride.html">Find a Ride</a><a href="analytics.html">Analytics</a></nav>
+  </header>
+  <main class="container">
+    <div class="card">
+      <h1 style="color: var(--forest); margin-bottom: 16px;">My Bookings &amp; Requests</h1>
+      <table><thead><tr><th>Ride ID</th><th>Seats</th><th>Fare</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </main>
+  <script type="module">
+    import { apiFetch } from "./js/api.js";
+    apiFetch("/bookings/my").then(data => {
+      document.getElementById("rows").innerHTML = (data.requests || []).map(r => `
+        <tr><td>#${r.rideId}</td><td>${r.seatsRequested}</td><td>—</td><td>${r.status}</td></tr>
+      `).join("");
+    }).catch(() => {});
+  </script>
+</body>
+</html>

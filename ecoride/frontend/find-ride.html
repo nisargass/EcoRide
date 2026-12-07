@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find a Ride — EcoRide</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">EcoRide</a>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="find-ride.html">Find a Ride</a>
+      <a href="offer-ride.html">Offer a Ride</a>
+      <a href="ride-history.html">History</a>
+      <a href="analytics.html">Analytics</a>
+    </nav>
+    <a class="btn btn-primary" href="offer-ride.html">Offer a Ride</a>
+  </header>
+  <main class="container">
+    <div class="card" style="margin-bottom: 24px;">
+      <form id="filter-form" class="grid-4">
+        <div class="form-group"><label>Starting Location</label><input id="start" placeholder="e.g. Indiranagar" /></div>
+        <div class="form-group"><label>Destination</label><input id="dest" placeholder="e.g. Main Campus" /></div>
+        <div class="form-group"><label>Vehicle Type</label><select id="vtype"><option value="ALL">All Vehicles</option><option value="EV">EV</option><option value="HATCHBACK">Hatchback</option><option value="SEDAN">Sedan</option><option value="SUV">SUV</option><option value="TWO_WHEELER">Two-Wheeler</option></select></div>
+        <div class="form-group" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" style="width:100%;" type="submit">Search Rides</button></div>
+      </form>
+    </div>
+    <div id="msg" class="alert alert-ok"></div>
+    <div id="map" style="height: 300px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 24px;"></div>
+    <div id="ride-list" class="grid-2"></div>
+  </main>
+  <script type="module">
+    import { apiFetch } from "./js/api.js";
+    const map = L.map("map").setView([12.95, 77.59], 12);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+    async function loadRides() {
+      const qs = new URLSearchParams({
+        startLocation: document.getElementById("start").value,
+        destination: document.getElementById("dest").value,
+        vehicleType: document.getElementById("vtype").value
+      });
+      const rides = await apiFetch(`/rides?${qs}`);
+      document.getElementById("ride-list").innerHTML = rides.map(r => `
+        <div class="card">
+          <h3>${r.startLocation} → ${r.destination}</h3>
+          <p style="color:var(--muted);font-size:0.9rem;margin:6px 0;">${r.driverName} · ${r.vehicleType} · ${r.rideDate} at ${r.departureTime}</p>
+          <p style="font-weight:600;margin-bottom:12px;">${r.availableSeats} seats left · ₹${r.costPerPassenger} · ${r.distanceKm} km (${r.distanceSource})</p>
+          <button class="btn btn-primary" onclick="window.joinRide(${r.rideId})">Request to Join</button>
+        </div>
+      `).join("") || "<p>No matching active rides.</p>";
+    }
+    window.joinRide = async (rideId) => {
+      try {
+        await apiFetch("/bookings/request", { method: "POST", body: JSON.stringify({ rideId, seatsRequested: 1 }) });
+        const msg = document.getElementById("msg");
+        msg.textContent = "Seat request submitted.";
+        msg.style.display = "block";
+      } catch (e) { alert(e.message); }
+    };
+    document.getElementById("filter-form").onsubmit = (e) => { e.preventDefault(); loadRides(); };
+    loadRides();
+  </script>
+</body>
+</html>

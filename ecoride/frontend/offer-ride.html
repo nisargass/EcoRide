@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offer a Ride — EcoRide</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">EcoRide</a>
+    <nav class="nav-links"><a href="dashboard.html">Dashboard</a><a href="find-ride.html">Find a Ride</a></nav>
+    <a class="btn btn-outline" href="ride-history.html">History</a>
+  </header>
+  <main class="container" style="max-width: 640px;">
+    <div class="card">
+      <h1 style="color: var(--forest); margin-bottom: 16px;">Publish a Campus Ride</h1>
+      <div id="status" class="alert alert-ok"></div>
+      <form id="offer-form">
+        <div class="form-group"><label>Starting Location</label><input id="startLocation" required value="Indiranagar Metro Gate" /></div>
+        <div class="form-group"><label>Destination</label><input id="destination" required value="Main Campus East Gate" /></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Date</label><input type="date" id="rideDate" required /></div>
+          <div class="form-group"><label>Departure Time</label><input type="time" id="departureTime" required value="08:30" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Vehicle Type</label><select id="vehicleType"><option value="EV">EV</option><option value="HATCHBACK">Hatchback</option><option value="SEDAN">Sedan</option><option value="SUV">SUV</option><option value="TWO_WHEELER">Two-Wheeler</option></select></div>
+          <div class="form-group"><label>Registration Number</label><input id="reg" required value="KA-05-EV-4821" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Total Capacity</label><input type="number" id="cap" min="1" max="7" value="4" required /></div>
+          <div class="form-group"><label>Available Seats</label><input type="number" id="seats" min="1" max="7" value="3" required /></div>
+        </div>
+        <div class="form-group"><label>Cost Per Passenger (INR)</label><input type="number" id="cost" min="0" value="45" required /></div>
+        <div class="form-group"><label>Instructions</label><textarea id="instructions" rows="2"></textarea></div>
+        <button class="btn btn-primary" type="submit">Publish Ride</button>
+      </form>
+    </div>
+  </main>
+  <script type="module">
+    import { apiFetch } from "./js/api.js";
+    document.getElementById("offer-form").onsubmit = async (e) => {
+      e.preventDefault();
+      await apiFetch("/rides", {
+        method: "POST",
+        body: JSON.stringify({
+          startLocation: document.getElementById("startLocation").value,
+          destination: document.getElementById("destination").value,
+          startLat: 12.9784, startLng: 77.6408, destLat: 12.9237, destLng: 77.4987,
+          rideDate: document.getElementById("rideDate").value,
+          departureTime: document.getElementById("departureTime").value,
+          vehicleType: document.getElementById("vehicleType").value,
+          vehicleRegNumber: document.getElementById("reg").value,
+          totalCapacity: Number(document.getElementById("cap").value),
+          availableSeats: Number(document.getElementById("seats").value),
+          costPerPassenger: Number(document.getElementById("cost").value),
+          instructions: document.getElementById("instructions").value
+        })
+      });
+      const st = document.getElementById("status");
+      st.textContent = "Ride published successfully.";
+      st.style.display = "block";
+    };
+  </script>
+</body>
+</html>

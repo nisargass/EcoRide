@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoRide — Sustainable Campus Carpool Management System</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">EcoRide</a>
+    <nav class="nav-links">
+      <a href="find-ride.html">Find a Ride</a>
+      <a href="offer-ride.html">Offer a Ride</a>
+      <a href="analytics.html">Sustainability</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+    <a class="btn btn-primary" href="login.html">Sign In</a>
+  </header>
+  <main class="container">
+    <section class="card" style="padding: 48px;">
+      <h1 style="font-size: 2.5rem; color: var(--forest); max-width: 720px; line-height: 1.15;">
+        Coordinate daily campus commutes with verified students and faculty.
+      </h1>
+      <p style="color: var(--muted); max-width: 620px; margin: 16px 0 28px;">
+        Reduce single-occupancy vehicles entering campus, share fuel expenses transparently, and track modeled fuel and CO2 emission reductions across every shared trip.
+      </p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a class="btn btn-primary" href="find-ride.html">Browse Active Rides</a>
+        <a class="btn btn-outline" href="register.html">Create Campus Account</a>
+      </div>
+    </section>
+    <section id="impact-strip" class="grid-4" style="margin-top: 24px;"></section>
+  </main>
+  <script type="module">
+    import { apiFetch } from "./js/api.js";
+    apiFetch("/analytics/summary").then(s => {
+      document.getElementById("impact-strip").innerHTML = `
+        <div class="card"><div>Registered Members</div><div class="kpi-val">${s.totalUsers}</div></div>
+        <div class="card"><div>Active Rides</div><div class="kpi-val">${s.activeRides}</div></div>
+        <div class="card"><div>Est. Fuel Saved</div><div class="kpi-val">${s.estimatedFuelSavedLitres} L</div></div>
+        <div class="card"><div>Est. CO2 Avoided</div><div class="kpi-val">${s.estimatedCo2AvoidedKg} kg</div></div>
+      `;
+    }).catch(() => {});
+  </script>
+</body>
+</html>
